@@ -1,0 +1,6 @@
+{
+  "name": "FIFA 2026 World Cup Trivia",
+  "description": "A 10-question trivia app for the upcoming FIFA 2026 World Cup, powered by Celaremit, featuring a global leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

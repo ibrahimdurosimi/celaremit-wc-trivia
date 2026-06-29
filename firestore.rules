@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['userId', 'name', 'email', 'score', 'timeTaken', 'createdAt']) &&
+             data.userId is string &&
+             data.name is string &&
+             data.name.size() > 0 && data.name.size() <= 100 &&
+             data.email is string &&
+             data.email.size() > 0 && data.email.size() <= 150 &&
+             data.score is number &&
+             data.score >= 0 && data.score <= 400 &&
+             data.timeTaken is number &&
+             data.timeTaken >= 0 && data.timeTaken <= 65000 &&
+             data.createdAt == request.time;
+    }
+
+    match /leaderboard/{entryId} {
+      allow read: if true;
+      allow create: if isValidId(entryId) && isValidLeaderboardEntry(incoming());
+      allow update, delete: if false;
+    }
+  }
+}
